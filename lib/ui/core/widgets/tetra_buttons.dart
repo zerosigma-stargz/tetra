@@ -61,40 +61,40 @@ class _TetraPrimaryButtonState extends State<TetraPrimaryButton> {
   @override
   Widget build(BuildContext context) {
     final colors = TetraColors.of(context);
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) => setState(() => _pressed = false),
-      onTapCancel: () => setState(() => _pressed = false),
-      child: AnimatedSlide(
-        duration: TetraTheme.stateChangeDuration,
-        curve: Curves.easeOut,
-        offset: _pressed ? const Offset(0, 0.04) : Offset.zero,
-        child: Material(
-          color: colors.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(4),
-            side: BorderSide(color: colors.primary, width: 1),
-          ),
-          child: InkWell(
-            onTap: widget.onPressed,
-            borderRadius: BorderRadius.circular(4),
-            child: SizedBox(
-              width: double.infinity,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    if (widget.icon != null) ...<Widget>[
-                      Icon(widget.icon, size: 20, color: colors.onPrimary),
-                      const SizedBox(width: 8),
-                    ],
-                    Text(
-                      widget.label.toUpperCase(),
-                      style: TetraTypography.labelLg(colors.onPrimary),
-                    ),
+    return AnimatedSlide(
+      duration: TetraTheme.stateChangeDuration,
+      curve: Curves.easeOut,
+      offset: _pressed ? const Offset(0, 0.04) : Offset.zero,
+      child: Material(
+        color: colors.primary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(4),
+          side: BorderSide(color: colors.primary, width: 1),
+        ),
+        child: InkWell(
+          onTap: widget.onPressed,
+          onHighlightChanged: (highlighted) {
+            if (_pressed != highlighted) {
+              setState(() => _pressed = highlighted);
+            }
+          },
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  if (widget.icon != null) ...<Widget>[
+                    Icon(widget.icon, size: 20, color: colors.onPrimary),
+                    const SizedBox(width: 8),
                   ],
-                ),
+                  Text(
+                    widget.label.toUpperCase(),
+                    style: TetraTypography.labelLg(colors.onPrimary),
+                  ),
+                ],
               ),
             ),
           ),

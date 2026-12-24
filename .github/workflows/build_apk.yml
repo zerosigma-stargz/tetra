@@ -52,7 +52,17 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Run unit & widget tests
-        run: flutter test
+        run: |
+          set +e
+          flutter test --reporter expanded > test_output.log 2>&1
+          STATUS=$?
+          cat test_output.log
+          if [ $STATUS -ne 0 ]; then
+            grep -E '\[E\]|Expected:|Actual:|Exception|overflowed|══╡' test_output.log | head -n 25 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit $STATUS
 
       - name: Build Debug APK (arm64-v8a for V2348 testing)
         run: flutter build apk --debug --target-platform android-arm64
