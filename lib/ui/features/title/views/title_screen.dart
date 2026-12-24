@@ -129,9 +129,15 @@ class _TitleScreenState extends State<TitleScreen> {
                       color: colors.tetroJ,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      'TETRA // 01',
-                      style: TetraTypography.labelMd(colors.onSurface),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'TETRA // 01',
+                          style: TetraTypography.labelMd(colors.onSurface),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -307,13 +313,20 @@ class _TitleScreenState extends State<TitleScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                'NAMA PEMAIN',
-                style: TetraTypography.labelSm(colors.onSurfaceVariant),
+              Flexible(
+                child: Text(
+                  'NAMA PEMAIN',
+                  style: TetraTypography.labelSm(colors.onSurfaceVariant),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              Text(
-                'KETUK UNTUK UBAH',
-                style: TetraTypography.labelSm(colors.primary),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'KETUK UNTUK UBAH',
+                  style: TetraTypography.labelSm(colors.primary),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),

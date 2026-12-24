@@ -52,9 +52,12 @@ class NextPiecePreview extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          Text(
-            'BERIKUT',
-            style: TetraTypography.labelSm(colors.onSurfaceVariant),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'BERIKUT',
+              style: TetraTypography.labelSm(colors.onSurfaceVariant),
+            ),
           ),
           const SizedBox(height: 8),
           Container(

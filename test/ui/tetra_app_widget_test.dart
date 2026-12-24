@@ -62,6 +62,7 @@ void main() {
       expect(find.text('LV 5+ PENTOMINO'), findsOneWidget);
 
       // 5. Edit username on Title Screen -> persists & propagates to Gameplay
+      await tester.ensureVisible(find.byKey(const Key('username_input')));
       await tester.enterText(find.byKey(const Key('username_input')), 'Rifky');
       await tester.pump();
       expect(repository.loadUsername(), 'Rifky');
@@ -69,7 +70,7 @@ void main() {
       // 6. Start Gameplay
       await tester.tap(find.byKey(const Key('start_game_btn')));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.byKey(const Key('playfield_board')), findsOneWidget);
       expect(find.byKey(const Key('gameplay_player_username')), findsOneWidget);
@@ -88,8 +89,7 @@ void main() {
 
       // 8. Tap SELESAI -> transitions to Game Over (BELUM REKOR & empty clean-slate leaderboard since score is 0)
       await tester.tap(find.byKey(const Key('finish_game_btn')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
 
       expect(find.text('BELUM REKOR'), findsOneWidget);
       expect(find.text('PERMAINAN BERAKHIR'), findsOneWidget);
@@ -98,8 +98,7 @@ void main() {
 
       // 9. Return home cleanly
       await tester.tap(find.byKey(const Key('return_home_btn')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
       expect(find.text('TETRA KLASIK'), findsOneWidget);
     });
 

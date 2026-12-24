@@ -98,13 +98,26 @@ class _PreviewMatrixCardState extends State<PreviewMatrixCard> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Text(
-                  'PAPAN PRATINJAU',
-                  style: TetraTypography.labelSm(colors.onSurfaceVariant),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'PAPAN PRATINJAU',
+                      style: TetraTypography.labelSm(colors.onSurfaceVariant),
+                    ),
+                  ),
                 ),
-                Text(
-                  preset.badge,
-                  style: TetraTypography.labelSm(colors.primary),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      preset.badge,
+                      style: TetraTypography.labelSm(colors.primary),
+                    ),
+                  ),
                 ),
               ],
             ),

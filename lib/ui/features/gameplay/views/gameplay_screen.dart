@@ -320,10 +320,15 @@ class _GameplayScreenState extends State<GameplayScreen>
               ),
             ],
           ),
-          Text(
-            tierLabel,
-            key: const Key('hud_tier_label'),
-            style: TetraTypography.labelMd(colors.onSurface),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                tierLabel,
+                key: const Key('hud_tier_label'),
+                style: TetraTypography.labelMd(colors.onSurface),
+              ),
+            ),
           ),
           ThemeTogglePill(themeController: widget.themeController),
         ],
@@ -529,9 +534,12 @@ class _GameplayScreenState extends State<GameplayScreen>
                     color: colors.onSurfaceVariant,
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    'SELESAI',
-                    style: TetraTypography.labelSm(colors.onSurfaceVariant),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'SELESAI',
+                      style: TetraTypography.labelSm(colors.onSurfaceVariant),
+                    ),
                   ),
                 ],
               ),
@@ -554,17 +562,25 @@ class _GameplayScreenState extends State<GameplayScreen>
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          _FooterHint(
-            icon: Icons.touch_app_outlined,
-            text: 'KETUK: PUTAR',
+          Flexible(
+            child: _FooterHint(
+              icon: Icons.touch_app_outlined,
+              text: 'KETUK: PUTAR',
+            ),
           ),
-          _FooterHint(
-            icon: Icons.swipe_outlined,
-            text: 'GESER: PINDAH',
+          SizedBox(width: 6),
+          Flexible(
+            child: _FooterHint(
+              icon: Icons.swipe_outlined,
+              text: 'GESER: PINDAH',
+            ),
           ),
-          _FooterHint(
-            icon: Icons.arrow_downward_rounded,
-            text: 'BAWAH',
+          SizedBox(width: 6),
+          Flexible(
+            child: _FooterHint(
+              icon: Icons.arrow_downward_rounded,
+              text: 'BAWAH',
+            ),
           ),
         ],
       ),
@@ -677,17 +693,20 @@ class _FooterHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = TetraColors.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Icon(icon, size: 15, color: colors.primary),
-        const SizedBox(width: 4),
-        Text(
-          text,
-          style: TetraTypography.labelSm(colors.onSurface)
-              .copyWith(fontSize: 10.5),
-        ),
-      ],
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: 15, color: colors.primary),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: TetraTypography.labelSm(colors.onSurface)
+                .copyWith(fontSize: 10.5),
+          ),
+        ],
+      ),
     );
   }
 }
