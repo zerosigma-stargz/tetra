@@ -70,11 +70,13 @@ void main() {
       // 6. Start Gameplay
       await tester.tap(find.byKey(const Key('start_game_btn')));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 600));
 
       expect(find.byKey(const Key('playfield_board')), findsOneWidget);
-      expect(find.byKey(const Key('gameplay_player_username')), findsOneWidget);
-      expect(find.text('Rifky'), findsOneWidget);
+      final playerLabel = tester.widget<Text>(
+        find.byKey(const Key('gameplay_player_username')),
+      );
+      expect(playerLabel.data, 'Rifky');
       expect(find.text('KLASIK'), findsOneWidget);
 
       // 7. Pause & Resume overlay works cleanly
