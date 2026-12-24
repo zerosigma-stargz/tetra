@@ -1,0 +1,75 @@
+name: Build TETRA Android APK
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build-android:
+    name: Analyze, Test & Build TETRA APK (arm64-v8a)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Security guard — ensure no .env files are tracked
+        run: |
+          TRACKED_ENV=$(git ls-files | grep -iE '(^|/)\.env($|\.)|\.env($|\.)' || true)
+          if [ -n "$TRACKED_ENV" ]; then
+            echo "::error::Tracked .env files detected! Refusing to proceed:"
+            echo "$TRACKED_ENV"
+            exit 1
+          fi
+          echo "Verified: no .env files are tracked in git."
+
+      - name: Setup JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Check Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run unit & widget tests
+        run: flutter test
+
+      - name: Build Debug APK (arm64-v8a for V2348 testing)
+        run: flutter build apk --debug --target-platform android-arm64
+
+      - name: Build Release APK (arm64-v8a for smooth gameplay)
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Prepare APK artifact bundle
+        run: |
+          mkdir -p artifacts
+          cp build/app/outputs/flutter-apk/app-debug.apk artifacts/tetra-debug-arm64.apk
+          cp build/app/outputs/flutter-apk/app-release.apk artifacts/tetra-release-arm64.apk
+          ls -lh artifacts/
+
+      - name: Upload TETRA Android APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: tetra-android-apks
+          path: artifacts/*.apk
+          retention-days: 14

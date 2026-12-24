@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Title Screen (Beranda) — TETRA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface transition-colors duration-theme-switch ease-theme-switch">
+  <div class="min-h-screen w-full max-w-md mx-auto flex flex-col justify-between border-x border-light-outline-variant dark:border-dark-outline-variant">
+
+    <!-- Top Hairline-Ruled Cell Header -->
+    <header class="grid grid-cols-2 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+      <div class="flex items-center gap-gutter-sm px-gutter-lg py-gutter-md border-r border-light-outline-variant dark:border-dark-outline-variant">
+        <span class="w-2.5 h-2.5 bg-tetro-j inline-block" aria-hidden="true"></span>
+        <span class="font-label text-label-md uppercase tracking-wider text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">TETRA // 01</span>
+      </div>
+      <div class="flex items-center justify-end px-gutter-lg py-gutter-sm">
+        <!-- COMPONENT: toggle-standard -->
+        <button
+          id="theme-toggle-btn"
+          data-component-id="toggle-standard"
+          data-component-type="toggle"
+          data-component-variant="standard"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Ganti mode terang atau gelap"
+          class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface transition-colors duration-theme-switch ease-theme-switch focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary"
+        >
+          <span id="theme-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">light_mode</span>
+          <span id="theme-label" class="font-label text-label-sm uppercase" data-design-text-token="label-sm">TERANG</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col">
+
+      <!-- Hero Showcase Cell with Grid-Snapped 45-deg Corner Notches -->
+      <section class="relative px-gutter-lg py-gutter-xl border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
+        <!-- Corner Notches -->
+        <svg class="absolute top-0 left-0 w-3 h-3 text-light-on-surface dark:text-dark-on-surface" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><polygon points="0,0 12,0 0,12"/></svg>
+        <svg class="absolute top-0 right-0 w-3 h-3 text-light-on-surface dark:text-dark-on-surface" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><polygon points="0,0 12,0 12,12"/></svg>
+
+        <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <!-- COMPONENT: typography-display -->
+            <h1
+              data-component-id="typography-display"
+              data-component-type="typography"
+              data-component-variant="display"
+              data-design-text-token="display-lg-mobile"
+              class="font-display text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface uppercase tracking-tight"
+            >TETRA KLASIK</h1>
+            <span class="px-gutter-xs py-0.5 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" data-design-text-token="label-sm">GESTUR</span>
+          </div>
+          <!-- COMPONENT: typography-body -->
+          <p
+            data-component-id="typography-body"
+            data-component-type="typography"
+            data-component-variant="body"
+            data-design-text-token="body-md"
+            class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"
+          >permainan tetris mengembangkan daya kreatifitas dalam ruang terbatas</p>
+        </div>
+
+        <!-- Tactile Tetromino Preview Matrix -->
+        <div id="preview-matrix-card" class="relative p-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex items-center justify-between mb-gutter-sm">
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">PAPAN PRATINJAU</span>
+            <span class="font-label text-label-sm uppercase text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">7 TETROMINO</span>
+          </div>
+          <!-- 10x5 Geometric Matrix -->
+          <div class="grid grid-cols-10 gap-px bg-light-outline-variant dark:bg-dark-outline-variant border border-light-outline-variant dark:border-dark-outline-variant" aria-hidden="true">
+            <!-- Row 1 -->
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-tetro-t rounded-sm"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-tetro-i rounded-sm"></div>
+            <div class="aspect-square bg-tetro-i rounded-sm"></div>
+            <div class="aspect-square bg-tetro-i rounded-sm"></div>
+            <div class="aspect-square bg-tetro-i rounded-sm"></div>
+            <!-- Row 2 -->
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-tetro-t rounded-sm"></div>
+            <div class="aspect-square bg-tetro-t rounded-sm"></div>
+            <div class="aspect-square bg-tetro-t rounded-sm"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-tetro-o rounded-sm"></div>
+            <div class="aspect-square bg-tetro-o rounded-sm"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-tetro-l rounded-sm"></div>
+            <!-- Row 3 -->
+            <div class="aspect-square bg-tetro-z rounded-sm"></div>
+            <div class="aspect-square bg-tetro-z rounded-sm"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-tetro-o rounded-sm"></div>
+            <div class="aspect-square bg-tetro-o rounded-sm"></div>
+            <div class="aspect-square bg-tetro-l rounded-sm"></div>
+            <div class="aspect-square bg-tetro-l rounded-sm"></div>
+            <div class="aspect-square bg-tetro-l rounded-sm"></div>
+            <!-- Row 4 -->
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-tetro-z rounded-sm"></div>
+            <div class="aspect-square bg-tetro-z rounded-sm"></div>
+            <div class="aspect-square bg-tetro-s rounded-sm"></div>
+            <div class="aspect-square bg-tetro-s rounded-sm"></div>
+            <div class="aspect-square bg-tetro-j rounded-sm"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+            <!-- Row 5 -->
+            <div class="aspect-square bg-tetro-j rounded-sm"></div>
+            <div class="aspect-square bg-tetro-j rounded-sm"></div>
+            <div class="aspect-square bg-tetro-s rounded-sm"></div>
+            <div class="aspect-square bg-tetro-s rounded-sm"></div>
+            <div class="aspect-square bg-tetro-j rounded-sm"></div>
+            <div class="aspect-square bg-tetro-j rounded-sm"></div>
+            <div class="aspect-square bg-tetro-j rounded-sm"></div>
+            <div class="aspect-square bg-tetro-o rounded-sm"></div>
+            <div class="aspect-square bg-tetro-o rounded-sm"></div>
+            <div class="aspect-square bg-light-surface dark:bg-dark-surface"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Telemetry Hairline Grid (2 Columns) -->
+      <section class="grid grid-cols-2 border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <!-- COMPONENT: card-elevated -->
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="outlined"
+          class="p-gutter-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant"
+        >
+          <header class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+            <h3 class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">SKOR TERTINGGI</h3>
+            <span class="px-gutter-xs py-0.5 bg-accent text-on-accent font-label text-label-sm uppercase rounded-sm" data-design-text-token="label-sm">TOP</span>
+          </header>
+          <div>
+            <p class="font-score text-score-xl-mobile tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="score-xl-mobile">14.850</p>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="outlined"
+          class="p-gutter-lg bg-light-surface-container-low dark:bg-dark-surface-container-low"
+        >
+          <header class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+            <h3 class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">LEVEL TERBAIK</h3>
+          </header>
+          <div>
+            <p class="font-score text-score-xl-mobile tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="score-xl-mobile">07</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Username Input Cell (above Kontrol Gestur Layar) -->
+      <section class="px-gutter-lg py-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <label for="username-input" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">NAMA PEMAIN</label>
+          <span class="font-label text-label-sm uppercase text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">KETUK UNTUK UBAH</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm focus-within:border-light-primary dark:focus-within:border-dark-primary">
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">person</span>
+          <input
+            id="username-input"
+            type="text"
+            maxlength="16"
+            value="Andi"
+            placeholder="Masukkan username..."
+            aria-label="Nama pemain"
+            class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none"
+          />
+          <button
+            id="edit-username-btn"
+            type="button"
+            aria-label="Ubah nama pemain"
+            class="inline-flex items-center justify-center p-gutter-xs text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary"
+          >
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Gesture Quick-Guide Cell -->
+      <section class="px-gutter-lg py-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">KONTROL GESTUR LAYAR</span>
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <div class="flex flex-col items-start gap-gutter-xs p-gutter-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">touch_app</span>
+            <span class="font-label text-label-sm uppercase text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">KETUK</span>
+            <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Putar</span>
+          </div>
+          <div class="flex flex-col items-start gap-gutter-xs p-gutter-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">swipe</span>
+            <span class="font-label text-label-sm uppercase text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">GESER</span>
+            <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Pindah</span>
+          </div>
+          <div class="flex flex-col items-start gap-gutter-xs p-gutter-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">arrow_downward</span>
+            <span class="font-label text-label-sm uppercase text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">BAWAH</span>
+            <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Jatuh</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Action Stack -->
+    <footer class="p-gutter-lg flex flex-col gap-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container-low">
+      <!-- COMPONENT: button-with-icon -->
+      <a
+        id="start-game-btn"
+        href="../gameplay-screen/GameplayScreen.html"
+        data-component-id="button-with-icon"
+        data-component-type="button"
+        data-component-variant="with-icon"
+        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg uppercase tracking-wider border border-light-primary dark:border-dark-primary transition-transform duration-state-change ease-state-change active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary"
+      >
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">play_arrow</span>
+        <span data-design-text-token="label-lg">Mulai Bermain</span>
+      </a>
+
+      <!-- COMPONENT: toggle-label -->
+      <label
+        data-component-id="toggle-label"
+        data-component-type="toggle"
+        data-component-variant="with-label"
+        class="w-full inline-flex items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer"
+      >
+        <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Mode Gelap</span>
+        <button
+          id="theme-switch-footer"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Aktifkan Mode Gelap"
+          class="relative inline-flex items-center w-11 h-6 rounded-full bg-light-outline-variant dark:bg-dark-primary transition-colors duration-theme-switch ease-theme-switch p-gutter-xs"
+        >
+          <span id="theme-switch-thumb" class="inline-block w-4 h-4 rounded-full bg-light-surface-container-lowest dark:bg-dark-on-primary transition-transform duration-theme-switch ease-theme-switch translate-x-0 dark:translate-x-5"></span>
+        </button>
+      </label>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var btnTop = document.getElementById('theme-toggle-btn');
+      var btnFooter = document.getElementById('theme-switch-footer');
+      var icon = document.getElementById('theme-icon');
+      var label = document.getElementById('theme-label');
+
+      function applyTheme(isDark) {
+        if (isDark) {
+          html.classList.add('dark');
+          btnTop.setAttribute('aria-checked', 'true');
+          btnFooter.setAttribute('aria-checked', 'true');
+          icon.textContent = 'dark_mode';
+          label.textContent = 'GELAP';
+        } else {
+          html.classList.remove('dark');
+          btnTop.setAttribute('aria-checked', 'false');
+          btnFooter.setAttribute('aria-checked', 'false');
+          icon.textContent = 'light_mode';
+          label.textContent = 'TERANG';
+        }
+        try { localStorage.setItem('tetra-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+
+      try {
+        if (localStorage.getItem('tetra-theme') === 'dark') applyTheme(true);
+      } catch (e) {}
+
+      function toggle() {
+        applyTheme(!html.classList.contains('dark'));
+      }
+
+      btnTop.addEventListener('click', toggle);
+      btnFooter.addEventListener('click', toggle);
+
+      // Username persistence & editability
+      var usernameInput = document.getElementById('username-input');
+      var editUsernameBtn = document.getElementById('edit-username-btn');
+      var startGameBtn = document.getElementById('start-game-btn');
+
+      try {
+        var savedName = localStorage.getItem('tetra-username');
+        if (savedName) usernameInput.value = savedName;
+      } catch (e) {}
+
+      function saveUsername() {
+        var val = (usernameInput.value || '').trim() || 'Andi';
+        try { localStorage.setItem('tetra-username', val); } catch (e) {}
+      }
+
+      if (editUsernameBtn) {
+        editUsernameBtn.addEventListener('click', function () {
+          usernameInput.focus();
+          usernameInput.select();
+        });
+      }
+
+      if (startGameBtn) {
+        startGameBtn.addEventListener('click', saveUsername);
+      }
+
+      usernameInput.addEventListener('input', saveUsername);
+      usernameInput.addEventListener('change', saveUsername);
+    })();
+  </script>
+</body>
+</html>

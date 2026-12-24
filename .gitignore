@@ -1,0 +1,75 @@
+# ==============================================================================
+# Environment & Secret Files (STRICT: NEVER commit or push to GitHub)
+# ==============================================================================
+.env
+.env.*
+*.env
+*.env.*
+**/.env
+**/.env.*
+**/*.env
+**/*.env.*
+.env.local
+.env.development
+.env.staging
+.env.production
+.env.test
+env.json
+secrets.json
+google-services.json
+firebase_options.dart
+android/key.properties
+android/**/key.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# ==============================================================================
+# Miscellaneous
+# ==============================================================================
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# ==============================================================================
+# IntelliJ / VS Code
+# ==============================================================================
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+
+# ==============================================================================
+# Flutter / Dart / Pub
+# ==============================================================================
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# ==============================================================================
+# Android Local Build & Machine-Specific Config
+# ==============================================================================
+android/local.properties
+android/.gradle/
+android/gradlew
+android/gradlew.bat
+android/gradle/wrapper/gradle-wrapper.jar
+android/app/debug/
+android/app/profile/
+android/app/release/
