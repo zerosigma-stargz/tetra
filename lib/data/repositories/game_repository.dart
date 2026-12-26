@@ -131,6 +131,14 @@ class GameRepository {
     );
   }
 
+  /// Resets local Top 3 leaderboard, high score, and best level back to clean slate (0),
+  /// while preserving saved username and Light/Dark theme preference.
+  Future<void> resetLeaderboard() async {
+    await _storage.writeHighScore(0);
+    await _storage.writeBestLevel(0);
+    await _storage.writeLeaderboardJson(jsonEncode(const <Object>[]));
+  }
+
   List<LeaderboardEntry> _loadLeaderboard() {
     final raw = _storage.readLeaderboardJson();
     if (raw == null || raw.isEmpty) {

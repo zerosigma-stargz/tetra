@@ -77,6 +77,10 @@ class _TetraAppState extends State<TetraApp> {
         builder: (context) => GameOverScreen(
           result: summary,
           themeController: _themeController,
+          onResetLeaderboard: () async {
+            await widget.repository.resetLeaderboard();
+            _titleViewModel.refreshStats();
+          },
           onRetry: () {
             nav.pushReplacement<void, void>(
               MaterialPageRoute<void>(

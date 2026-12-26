@@ -123,5 +123,45 @@ void main() {
       expect(stats.leaderboard, hasLength(3));
       expect(stats.leaderboard.first.username, 'Naufal');
     });
+
+    test('resetLeaderboard wipes records & Top 3 back to 0 while keeping username & theme', () async {
+      await repository.saveIsDarkMode(true);
+      await repository.recordGameResult(
+        username: 'Rifky',
+        score: 3200,
+        level: 4,
+        lines: 24,
+        timestampMs: 100,
+      );
+      await repository.recordGameResult(
+        username: 'Kiki',
+        score: 1800,
+        level: 2,
+        lines: 12,
+        timestampMs: 200,
+      );
+
+      expect(repository.loadPlayerStats().highScore, 3200);
+      expect(repository.loadPlayerStats().leaderboard, hasLength(2));
+
+      await repository.resetLeaderboard();
+
+      final afterReset = repository.loadPlayerStats();
+      expect(afterReset.highScore, 0);
+      expect(afterReset.bestLevel, 0);
+      expect(afterReset.leaderboard, isEmpty);
+      // Preserves user preferences
+      expect(afterReset.username, 'Kiki');
+      expect(repository.loadIsDarkMode(), isTrue);
+
+      // Persisted across reload
+      final reloaded = GameRepository(LocalStorageService(store));
+      final reloadedStats = reloaded.loadPlayerStats();
+      expect(reloadedStats.highScore, 0);
+      expect(reloadedStats.bestLevel, 0);
+      expect(reloadedStats.leaderboard, isEmpty);
+      expect(reloadedStats.username, 'Kiki');
+      expect(reloaded.loadIsDarkMode(), isTrue);
+    });
   });
 }

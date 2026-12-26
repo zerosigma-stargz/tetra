@@ -122,7 +122,7 @@
           <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">3 PERINGKAT TERATAS</span>
           <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">LOKAL</span>
         </div>
-        <div class="border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+        <div id="leaderboard-list" class="border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
           <div class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm bg-light-surface dark:bg-dark-surface">
             <div class="flex items-center gap-gutter-md">
               <span class="inline-flex items-center justify-center w-6 h-6 bg-accent text-on-accent font-label text-label-sm rounded-sm" data-design-text-token="label-sm">#1</span>
@@ -145,6 +145,14 @@
             <span class="font-score text-body-md tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">12.410</span>
           </div>
         </div>
+        <button
+          id="reset-leaderboard-btn"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface dark:bg-dark-surface text-light-error dark:text-dark-error font-label text-label-sm uppercase tracking-wider border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container disabled:opacity-40"
+        >
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_outline</span>
+          <span data-design-text-token="label-sm">Reset Papan Peringkat</span>
+        </button>
       </section>
 
     </main>
@@ -211,6 +219,21 @@
       btnTop.addEventListener('click', function () {
         applyTheme(!html.classList.contains('dark'));
       });
+
+      var resetBtn = document.getElementById('reset-leaderboard-btn');
+      var leaderboardList = document.getElementById('leaderboard-list');
+      if (resetBtn && leaderboardList) {
+        resetBtn.addEventListener('click', function () {
+          if (!confirm('Reset semua skor tertinggi dan 3 peringkat teratas lokal?')) return;
+          try {
+            localStorage.setItem('tetra-high-score', '0');
+            localStorage.setItem('tetra-best-level', '0');
+            localStorage.setItem('tetra-leaderboard', '[]');
+          } catch (e) {}
+          leaderboardList.innerHTML = '<div class="px-gutter-md py-gutter-lg text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Belum ada rekor tercatat. Main dan cetak skor pertamamu!</div>';
+          resetBtn.disabled = true;
+        });
+      }
     })();
   </script>
 </body>

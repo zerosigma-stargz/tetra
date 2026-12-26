@@ -156,6 +156,7 @@ void main() {
             themeController: themeController,
             onRetry: () {},
             onReturnHome: () {},
+            onResetLeaderboard: () => repository.resetLeaderboard(),
           ),
         ),
       );
@@ -166,6 +167,119 @@ void main() {
       expect(find.text('PEMAIN: Andi'), findsOneWidget);
       expect(find.text('Andi (Baru)'), findsOneWidget);
       expect(find.text('16.240'), findsNWidgets(3)); // hero, stat cell, #1 rank
+      expect(find.byKey(const Key('reset_leaderboard_btn')), findsOneWidget);
+
+      // Seed repository so we verify persistence gets cleared too
+      await repository.recordGameResult(
+        username: 'Andi',
+        score: 16240,
+        level: 7,
+        lines: 64,
+        timestampMs: 100,
+      );
+
+      // Tap reset -> Cancel keeps leaderboard intact
+      await tester.ensureVisible(find.byKey(const Key('reset_leaderboard_btn')));
+      await tester.tap(find.byKey(const Key('reset_leaderboard_btn')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('reset_leaderboard_dialog')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('cancel_reset_leaderboard_btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('Andi (Baru)'), findsOneWidget);
+      expect(repository.loadPlayerStats().highScore, 16240);
+
+      // Tap reset -> Confirm wipes leaderboard & updates UI to clean slate
+      await tester.tap(find.byKey(const Key('reset_leaderboard_btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirm_reset_leaderboard_btn')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('empty_leaderboard_message')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('gameover_high_score_stat'))).data,
+        '0',
+      );
+      expect(repository.loadPlayerStats().highScore, 0);
+      expect(repository.loadPlayerStats().leaderboard, isEmpty);
+    });
+
+    testWidgets('GameOverScreen (BELUM REKOR) resets leaderboard cleanly after confirmation', (WidgetTester tester) async {
+      final store = InMemoryKeyValueStore();
+      final repository = GameRepository(LocalStorageService(store));
+      final themeController = ThemeController(repository: repository);
+
+      await repository.recordGameResult(
+        username: 'Rafa',
+        score: 14850,
+        level: 6,
+        lines: 48,
+        timestampMs: 100,
+      );
+
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      const noRecordResult = GameResultSummary(
+        username: 'Andi',
+        score: 9620,
+        level: 5,
+        lines: 38,
+        previousHighScore: 14850,
+        highScore: 14850,
+        isNewRecord: false,
+        pointsShortOfRecord: 5230,
+        leaderboard: <LeaderboardEntry>[
+          LeaderboardEntry(
+            username: 'Rafa',
+            score: 14850,
+            level: 6,
+            lines: 48,
+            recordedAtMs: 100,
+          ),
+          LeaderboardEntry(
+            username: 'Andi',
+            score: 9620,
+            level: 5,
+            lines: 38,
+            recordedAtMs: 200,
+          ),
+        ],
+        newEntryIndex: 1,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: TetraTheme.light(),
+          darkTheme: TetraTheme.dark(),
+          home: GameOverScreen(
+            result: noRecordResult,
+            themeController: themeController,
+            onRetry: () {},
+            onReturnHome: () {},
+            onResetLeaderboard: () => repository.resetLeaderboard(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('BELUM REKOR'), findsOneWidget);
+      expect(find.text('KURANG 5.230 POIN'), findsOneWidget);
+      expect(find.byKey(const Key('reset_leaderboard_btn')), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const Key('reset_leaderboard_btn')));
+      await tester.tap(find.byKey(const Key('reset_leaderboard_btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirm_reset_leaderboard_btn')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('empty_leaderboard_message')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('gameover_high_score_stat'))).data,
+        '0',
+      );
+      expect(find.text('KURANG 0 POIN'), findsOneWidget);
+      expect(repository.loadPlayerStats().highScore, 0);
+      expect(repository.loadPlayerStats().leaderboard, isEmpty);
     });
   });
 }

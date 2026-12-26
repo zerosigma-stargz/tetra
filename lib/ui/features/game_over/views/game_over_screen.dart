@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../domain/models/leaderboard_entry.dart';
 import '../../../../domain/models/player_stats.dart';
 import '../../../core/theme/tetra_colors.dart';
 import '../../../core/theme/tetra_theme.dart';
@@ -12,19 +13,123 @@ import '../../../core/widgets/theme_toggle_pill.dart';
 /// Game Over Screen rendering either:
 /// - `REKOR BARU!` (`screens/game-over-screen/GameOverScreen.html`) when [result.isNewRecord] is true
 /// - `BELUM REKOR` (`screens/game-over-no-record/GameOverNoRecord.html`) otherwise.
-class GameOverScreen extends StatelessWidget {
+///
+/// Both states include a confirmed Reset Leaderboard action to wipe local
+/// records back to clean slate (0) while keeping username and theme intact.
+class GameOverScreen extends StatefulWidget {
   const GameOverScreen({
     super.key,
     required this.result,
     required this.themeController,
     required this.onRetry,
     required this.onReturnHome,
+    this.onResetLeaderboard,
   });
 
   final GameResultSummary result;
   final ThemeController themeController;
   final VoidCallback onRetry;
   final VoidCallback onReturnHome;
+  final Future<void> Function()? onResetLeaderboard;
+
+  @override
+  State<GameOverScreen> createState() => _GameOverScreenState();
+}
+
+class _GameOverScreenState extends State<GameOverScreen> {
+  late List<LeaderboardEntry> _leaderboard;
+  late int _highScore;
+  late int _pointsShortOfRecord;
+  late int? _newEntryIndex;
+  bool _isResetting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _leaderboard = List<LeaderboardEntry>.from(widget.result.leaderboard);
+    _highScore = widget.result.highScore;
+    _pointsShortOfRecord = widget.result.pointsShortOfRecord;
+    _newEntryIndex = widget.result.newEntryIndex;
+  }
+
+  bool get _canReset =>
+      !_isResetting && (_leaderboard.isNotEmpty || _highScore > 0);
+
+  Future<void> _confirmResetLeaderboard() async {
+    if (!_canReset) return;
+    final colors = TetraColors.of(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          key: const Key('reset_leaderboard_dialog'),
+          backgroundColor: colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(4),
+            side: BorderSide(color: colors.outlineVariant, width: 1),
+          ),
+          title: Text(
+            'RESET PAPAN PERINGKAT?',
+            style: TetraTypography.labelLg(colors.onSurface),
+          ),
+          content: Text(
+            'Semua skor tertinggi, level terbaik, dan 3 peringkat teratas lokal akan dihapus dan kembali ke 0.',
+            style: TetraTypography.bodyMd(colors.onSurfaceVariant),
+          ),
+          actions: <Widget>[
+            TextButton(
+              key: const Key('cancel_reset_leaderboard_btn'),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(
+                'BATAL',
+                style: TetraTypography.labelMd(colors.onSurfaceVariant),
+              ),
+            ),
+            TextButton(
+              key: const Key('confirm_reset_leaderboard_btn'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(
+                'RESET',
+                style: TetraTypography.labelMd(colors.error),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isResetting = true);
+    try {
+      await widget.onResetLeaderboard?.call();
+      if (!mounted) return;
+      setState(() {
+        _leaderboard = const <LeaderboardEntry>[];
+        _highScore = 0;
+        _pointsShortOfRecord = 0;
+        _newEntryIndex = null;
+        _isResetting = false;
+      });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: colors.onSurface,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 2),
+            content: Text(
+              'Papan peringkat lokal berhasil direset.',
+              style: TetraTypography.bodyMd(colors.surface),
+            ),
+          ),
+        );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isResetting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +203,9 @@ class GameOverScreen extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: ThemeTogglePill(themeController: themeController),
+                  child: ThemeTogglePill(
+                    themeController: widget.themeController,
+                  ),
                 ),
               ),
             ),
@@ -109,8 +216,8 @@ class GameOverScreen extends StatelessWidget {
   }
 
   Widget _buildBannerSection(TetraColors colors) {
-    final isNewRecord = result.isNewRecord;
-    final levelStr = ScoreFormatter.formatTwoDigits(result.level);
+    final isNewRecord = widget.result.isNewRecord;
+    final levelStr = ScoreFormatter.formatTwoDigits(widget.result.level);
 
     return CornerNotches(
       child: Container(
@@ -175,9 +282,9 @@ class GameOverScreen extends StatelessWidget {
   }
 
   Widget _buildScoreHeroSection(TetraColors colors) {
-    final isNewRecord = result.isNewRecord;
+    final isNewRecord = widget.result.isNewRecord;
     final scoreFormatted = ScoreFormatter.formatScore(
-      result.score,
+      widget.result.score,
       minDigits: 5,
     );
 
@@ -201,7 +308,7 @@ class GameOverScreen extends StatelessWidget {
                   style: TetraTypography.labelSm(colors.onSurfaceVariant),
                 ),
                 Text(
-                  'PEMAIN: ${result.username}',
+                  'PEMAIN: ${widget.result.username}',
                   key: const Key('gameover_player_name'),
                   style: TetraTypography.labelSm(colors.primary),
                 ),
@@ -219,7 +326,7 @@ class GameOverScreen extends StatelessWidget {
                       children: <InlineSpan>[
                         const TextSpan(text: 'SKOR AKHIR • '),
                         TextSpan(
-                          text: result.username,
+                          text: widget.result.username,
                           style: TetraTypography.labelSm(colors.primary),
                         ),
                       ],
@@ -228,7 +335,7 @@ class GameOverScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'KURANG ${ScoreFormatter.formatScore(result.pointsShortOfRecord)} POIN',
+                  'KURANG ${ScoreFormatter.formatScore(_pointsShortOfRecord)} POIN',
                   key: const Key('gameover_points_short'),
                   style: TetraTypography.labelSm(colors.onSurfaceVariant),
                 ),
@@ -248,7 +355,7 @@ class GameOverScreen extends StatelessWidget {
   }
 
   Widget _buildStatsBreakdown(TetraColors colors) {
-    final isNewRecord = result.isNewRecord;
+    final isNewRecord = widget.result.isNewRecord;
     return Container(
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
@@ -262,7 +369,8 @@ class GameOverScreen extends StatelessWidget {
             Expanded(
               child: _StatBreakdownCell(
                 label: 'REKOR',
-                value: ScoreFormatter.formatScore(result.highScore),
+                value: ScoreFormatter.formatScore(_highScore),
+                valueKey: const Key('gameover_high_score_stat'),
                 valueColor: isNewRecord ? colors.onSurface : colors.primary,
                 showRightBorder: true,
               ),
@@ -270,7 +378,7 @@ class GameOverScreen extends StatelessWidget {
             Expanded(
               child: _StatBreakdownCell(
                 label: 'LEVEL',
-                value: ScoreFormatter.formatTwoDigits(result.level),
+                value: ScoreFormatter.formatTwoDigits(widget.result.level),
                 valueColor: colors.onSurface,
                 showRightBorder: true,
               ),
@@ -278,7 +386,7 @@ class GameOverScreen extends StatelessWidget {
             Expanded(
               child: _StatBreakdownCell(
                 label: 'BARIS',
-                value: ScoreFormatter.formatTwoDigits(result.lines),
+                value: ScoreFormatter.formatTwoDigits(widget.result.lines),
                 valueColor: colors.onSurface,
                 showRightBorder: false,
               ),
@@ -290,6 +398,11 @@ class GameOverScreen extends StatelessWidget {
   }
 
   Widget _buildLeaderboardSection(TetraColors colors) {
+    final canReset = _canReset;
+    final resetTint = canReset
+        ? colors.error
+        : colors.onSurfaceVariant.withValues(alpha: 0.45);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -298,14 +411,19 @@ class GameOverScreen extends StatelessWidget {
         ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                '3 PERINGKAT TERATAS',
-                style: TetraTypography.labelSm(colors.onSurfaceVariant),
+              Flexible(
+                child: Text(
+                  '3 PERINGKAT TERATAS',
+                  style: TetraTypography.labelSm(colors.onSurfaceVariant),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 'LOKAL',
                 style: TetraTypography.labelSm(colors.onSurfaceVariant),
@@ -318,7 +436,7 @@ class GameOverScreen extends StatelessWidget {
               color: colors.surfaceContainerLow,
               border: Border.all(color: colors.outlineVariant, width: 1),
             ),
-            child: result.leaderboard.isEmpty
+            child: _leaderboard.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -332,11 +450,10 @@ class GameOverScreen extends StatelessWidget {
                     ),
                   )
                 : Column(
-                    children:
-                        List<Widget>.generate(result.leaderboard.length, (i) {
-                      final entry = result.leaderboard[i];
+                    children: List<Widget>.generate(_leaderboard.length, (i) {
+                      final entry = _leaderboard[i];
                       final isFirst = i == 0;
-                      final isNewHere = result.newEntryIndex == i;
+                      final isNewHere = _newEntryIndex == i;
                       final displayName = isNewHere
                           ? '${entry.username} (Baru)'
                           : entry.username;
@@ -420,6 +537,49 @@ class GameOverScreen extends StatelessWidget {
                     }),
                   ),
           ),
+          const SizedBox(height: 10),
+          Semantics(
+            button: true,
+            enabled: canReset,
+            label: 'Reset papan peringkat lokal',
+            child: Material(
+              color: colors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+                side: BorderSide(color: colors.outlineVariant, width: 1),
+              ),
+              child: InkWell(
+                key: const Key('reset_leaderboard_btn'),
+                onTap: canReset ? _confirmResetLeaderboard : null,
+                borderRadius: BorderRadius.circular(4),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          Icons.delete_outline_rounded,
+                          size: 16,
+                          color: resetTint,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'RESET PAPAN PERINGKAT',
+                          style: TetraTypography.labelSm(resetTint),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -441,13 +601,13 @@ class GameOverScreen extends StatelessWidget {
             key: const Key('retry_btn'),
             label: 'Coba Lagi',
             icon: Icons.replay_rounded,
-            onPressed: onRetry,
+            onPressed: widget.onRetry,
           ),
           const SizedBox(height: 12),
           TetraSecondaryButton(
             key: const Key('return_home_btn'),
             label: 'Kembali ke Beranda',
-            onPressed: onReturnHome,
+            onPressed: widget.onReturnHome,
           ),
         ],
       ),
@@ -461,12 +621,14 @@ class _StatBreakdownCell extends StatelessWidget {
     required this.value,
     required this.valueColor,
     required this.showRightBorder,
+    this.valueKey,
   });
 
   final String label;
   final String value;
   final Color valueColor;
   final bool showRightBorder;
+  final Key? valueKey;
 
   @override
   Widget build(BuildContext context) {
@@ -491,6 +653,7 @@ class _StatBreakdownCell extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               value,
+              key: valueKey,
               style: TetraTypography.scoreLg(valueColor),
             ),
           ),
